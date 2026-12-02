@@ -191,11 +191,11 @@ pot3x2:=[e : e in pot3x2t | &and[dotroot(e,ei) eq -1 : ei in [r5[j]:j in [1,2]]]
 // The conditions for x2 are the same as in the previous case and so there is no x2 that fits into the graph. We conclude that case 4 does not occur.
 
 //Now we look at the stabilizer subgroup of an orbit. For this we pick eight roots.
-Set1:=Indices[1];
+Set1:=Set(Indices[1]);
 StabSet1:=Stabilizer(W,Set1);
 //The stabilizer is isomorphic to Z/2.
 StabSet1;
-The orbit under this stabilizer of the roots corresponding to Indices[1] is the following.
+//The orbit under this stabilizer of the roots corresponding to Indices[1] is the following.
 Orbit1:=Orbit(StabSet1,Indices[1]);
 Orbit1;
 //We see that only two roots are fixed and so this permutation is given by:
