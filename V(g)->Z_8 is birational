@@ -1,0 +1,176 @@
+// De standaard opzet waarmee we werken
+
+QQ:=Rationals();
+L<l,m,s,t,u>:=FunctionField(QQ,5);
+T5<ll,mm,ss,tt,uu>:=PolynomialRing(QQ,5);
+T5v<l1,m1,s1,t1,v1>:=PolynomialRing(QQ,5);
+T4<l2,m2,s2,v2>:=PolynomialRing(QQ,4);
+R5<t2>:=PolynomialRing(T4);
+K4<ll2,mm2,ss2,vv2>:=FunctionField(QQ,4);
+T3<l3,m3,v3>:=PolynomialRing(QQ,3);
+T31<s3>:=PolynomialRing(T3,1);
+K3<ll3,mm3,vv3>:=FunctionField(QQ,3);
+P2<x,y,z>:=ProjectiveSpace(L,2);
+O1:=LinearSystem(P2,1);
+Sec1:=Sections(O1);
+O2:=LinearSystem(P2,2);
+Sec2:=Sections(O2);
+O3:=LinearSystem(P2,3);
+Sec3:=Sections(O3);
+O4:=LinearSystem(P2,4);
+Sec4:=Sections(O4);
+alpha:=l1^2*s1*v1^2 - l1^2*v1^2 - 2*l1*m1*s1*v1 + 2*l1*s1*v1 + m1^2*s1 + m1^2 - 2*m1*s1*v1 - s1*v1^2 + 2*s1*v1 - s1 + v1^2 - 1;
+prebeta:=l1^3*s1*v1^2 - l1^3*v1^2 - 2*l1^2*m1*s1*v1 + 2*l1^2*m1*v1 + l1*m1^2*s1 - l1*m1^2 - 2*l1*m1*s1*v1 - l1*s1*v1^2 + 2*l1*s1*v1- l1*s1 + l1*v1^2 + l1 + 2*m1^2*s1 - 2*m1*v1 + 2*s1*v1 - 2*s1;
+beta:=-prebeta;
+
+// De lijst met punten, waarbij het hypothetische punt door alle 8 krommen het negende punt is
+
+List:=[
+[1,0,1],
+[-(l*s*u + l*s + l*t*u + l*t - l*u^2 + l -m*s*t - m*s - m*t - m - s*t + s*u + t*u - u^2),0,(2*l^2-2*l*m-l*s-l*t)*(u+1)+l*u^2+2*l*u+l+m*s*t+m*s+m*t-2*m*u-m+s*t-s*u-t*u+u^2],
+[-s^2 + 1, 2*l - 2*s, 2*l*s - s^2 - 1],
+[-s^2 + 1, 2*m - 2*s, 2*m*s - s^2 - 1],
+[0, 1, 1],
+[0,-1,1],
+[-t^2 + 1, 2*l - 2*t, 2*l*t - t^2 - 1],
+[-u^2 + 1, 2*m - 2*u, 2*m*u - u^2 -1],
+[-1,0,1]];
+		
+// De relevante determinanten die bepalen of punten op een bepaalde kromme liggen
+
+function DeterminantforLine(i,j,k)
+	S:=[i,j,k];
+	M:=Matrix([[Evaluate(Sec1[b],List[c]) : b in [1..3]] : c in S]);
+	return Determinant(M);
+	end function;
+
+
+function DeterminantforQuadric(i,j,k)
+	S:=[1,2,3,4,5,6,7,8,9];
+	S:=Exclude(S,i); S:=Exclude(S,j); S:=Exclude(S,k);
+	M:=Matrix([[Evaluate(Sec2[b],List[c]) : b in [1..6]] : c in S]);
+	return Determinant(M);
+	end function;
+		
+function DeterminantforCubic(i,j)
+	S:=[1..9];
+	O:=Exclude(S,i); O:=Exclude(O,j);
+	M:=Matrix([[Evaluate(Sec3[b],List[c]) : b in [1..#Sec3]] : c in O]);
+	N:=Matrix([[Evaluate(Derivative(Sec3[b],c),List[i]) : b in [1..#Sec3]]: c in [1,2,3]]);
+	MN:=VerticalJoin(M,N);
+	return Determinant(MN);
+	end function;
+
+function DeterminantforQuartic(i,j,k)
+	S:=[1..9];
+	S:=Exclude(S,i); S:=Exclude(S,j); S:=Exclude(S,k);
+	M:=Matrix([[Evaluate(Sec4[b],List[c]) : b in [1..#Sec4]] : c in S]);
+	N1:=Matrix([[Evaluate(Derivative(Sec4[b],1),List[c]) : b in [1..#Sec4]]: c in [i,j,k]]);
+	N2:=Matrix([[Evaluate(Derivative(Sec4[b],2),List[c]) : b in [1..#Sec4]]: c in [i,j,k]]);
+	N3:=Matrix([[Evaluate(Derivative(Sec4[b],3),List[c]) : b in [1..#Sec4]]: c in [i,j,k]]);
+	MN1:=VerticalJoin(M,N1); MN2:=VerticalJoin(MN1,N2); MN3:=VerticalJoin(MN2,N3);
+	return Determinant(MN3);
+	end function;
+
+
+// De condities, die bepalen of punten niet in algemene positie liggen (NonGeneralPosition locus)
+
+Conditions:={};
+
+for i:= 1 to 8 do
+	for j:= 1 to i-1 do
+		for k:= 1 to j-1 do
+			f:=T5!Evaluate(DeterminantforLine(i,j,k),[ll,mm,ss,tt,uu]);
+			fac:=Factorization(f);
+			for l:=1 to #fac do
+				Include(~Conditions,fac[l][1]);
+				end for;	
+			end for;
+		g:=T5!Evaluate(DeterminantforQuadric(i,j,9),[ll,mm,ss,tt,uu]);
+		fac:=Factorization(g);
+		for l:=1 to #fac do
+			Include(~Conditions,fac[l][1]);
+			end for;	
+		end for;
+	h:=T5!Evaluate(DeterminantforCubic(i,9),[ll,mm,ss,tt,uu]);
+	fac:=Factorization(h);
+	for l:=1 to #fac do
+		Include(~Conditions,fac[l][1]);
+		end for;	
+	end for;
+NGPFac:=[s : s in Conditions];
+
+
+// De NGP locus na een (birationale) coordinatentransformatie
+
+NGPFac1:=[T5v!Evaluate(s,[l1,m1,s1,t1,v1*(t1-l1)+m1]) : s in Conditions];
+
+
+//De volgende polynomen alpha, beta komen voor in het bewijs van Prop4.6 in Ronald en Rosa's artikel
+
+alpha2:=K4!Evaluate(alpha,[ll2,mm2,ss2,0,vv2]);
+beta2:=K4!Evaluate(beta,[ll2,mm2,ss2,0,vv2]);
+NGPFac2Set:={};
+for i:= 1 to #NGPFac1 do
+	f:=R5!Evaluate(NGPFac1[i],[l2,m2,s2,t2,v2]);
+	d:=Degree(f);
+	f:=T5v!Evaluate(NGPFac1[i],[l1,m1,s1,t1,v1]);
+	g:=Evaluate(f,[ll2,mm2,ss2,-beta2/alpha2,vv2])*alpha2^d;
+	g:=T4!Evaluate(g,[l2,m2,s2,v2]);
+	fac:=Factorization(g);
+	for j:=1 to #fac do
+		Include(~NGPFac2Set,fac[j][1]);
+		end for;
+	end for;
+
+NGPFac2:=[s: s in NGPFac2Set];
+
+
+
+
+
+// De volgende polynomen corresponderen als volgt: g1<->V178, g3<->V368. Ze definieren een gesloten deelverzameling V(g1,g3) in A4 die correspondeert met configuraties van de punten R1,..,R9 die op de vierdegraads krommen liggen (met de gewenste multipliciteiten)
+
+g1:=l2^4*m2*v2^3-l2^4*s2*v2^3-3*l2^3*m2^2*v2^2+2*l2^3*m2*s2*v2^2+2*l2^3*m2*v2^2-l2^3*v2^2+3*l2^2*m2^3*v2+l2^2*m2^2*s2*v2^2-l2^2*m2^2*s2*v2-2*l2^2*m2^2*v2^2-2*l2^2*m2^2*v2-2*l2^2*m2*v2^3+4*l2^2*m2*v2^2-3*l2^2*m2*v2+2*l2^2*s2*v2^3-3*l2^2*s2*v2^2+l2^2*s2*v2+2*l2^2*v2-l2*m2^4-2*l2*m2^3*s2*v2+2*l2*m2^3*v2+3*l2*m2^2*v2^2-4*l2*m2^2*v2+2*l2*m2^2-2*l2*m2*s2*v2^2+2*l2*m2*s2*v2-2*l2*m2*v2^2-2*l2*m2*v2+l2*v2^2+4*l2*v2-l2+m2^4*s2+m2^3*v2-m2^2*s2*v2^2+3*m2^2*s2*v2-2*m2^2*s2+2*m2^2*v2^2+m2*v2^3-4*m2*v2^2-m2*v2-s2*v2^3+3*s2*v2^2-3*s2*v2+s2;
+
+
+g3:=l2^5*m2^2*v2^3-2*l2^5*s2*v2^3+l2^5*v2^3-3*l2^4*m2^3*v2^2-2*l2^4*m2^2*s2*v2^3-l2^4*m2^2*v2^3+l2^4*m2^2*v2^2+6*l2^4*m2*s2*v2^3+2*l2^4*m2*s2*v2^2-2*l2^4*m2*v2^3+l2^4*m2*v2^2-2*l2^4*s2*v2^3-2*l2^4*s2*v2^2+l2^4*v2^3+l2^4*v2^2+3*l2^3*m2^4*v2+6*l2^3*m2^3*s2*v2^2+2*l2^3*m2^3*v2^2-2*l2^3*m2^3*v2+l2^3*m2^2*s2^2*v2^3-2*l2^3*m2^2*s2*v2^3-12*l2^3*m2^2*s2*v2^2-l2^3*m2^2*v2^3-4*l2^3*m2^2*v2-2*l2^3*m2*s2^2*v2^3+4*l2^3*m2*s2*v2^3+10*l2^3*m2*s2*v2^2-2*l2^3*m2*v2^3-2*l2^3*m2*v2^2+2*l2^3*m2*v2+l2^3*s2^2*v2^3+2*l2^3*s2*v2^3-4*l2^3*s2*v2^2-l2^3*v2^3+l2^3*v2-l2^2*m2^5-6*l2^2*m2^4*s2*v2-l2^2*m2^4*v2+l2^2*m2^4-3*l2^2*m2^3*s2^2*v2^2+4*l2^2*m2^3*s2*v2^2+8*l2^2*m2^3*s2*v2+5*l2^2*m2^3*v2^2+2*l2^2*m2^3*v2+2*l2^2*m2^3+l2^2*m2^2*s2^2*v2^3+7*l2^2*m2^2*s2^2*v2^2+2*l2^2*m2^2*s2*v2^3-18*l2^2*m2^2*s2*v2^2+4*l2^2*m2^2*s2*v2+3*l2^2*m2^2*v2^3-3*l2^2*m2^2*v2^2-2*l2^2*m2^2-2*l2^2*m2*s2^2*v2^3-5*l2^2*m2*s2^2*v2^2-8*l2^2*m2*s2*v2^3+16*l2^2*m2*s2*v2^2-8*l2^2*m2*s2*v2+2*l2^2*m2*v2^3-l2^2*m2*v2^2-2*l2^2*m2*v2-l2^2*m2+l2^2*s2^2*v2^3+l2^2*s2^2*v2^2+2*l2^2*s2*v2^3-2*l2^2*s2*v2^2+2*l2^2*s2*v2-l2^2*v2^3-l2^2*v2^2+l2^2*v2+l2^2+2*l2*m2^5*s2+3*l2*m2^4*s2^2*v2-2*l2*m2^4*s2*v2-2*l2*m2^4*s2-4*l2*m2^4*v2-4*l2*m2^3*s2^2*v2^2-6*l2*m2^3*s2^2*v2-2*l2*m2^3*s2*v2^2+4*l2*m2^3*s2*v2-4*l2*m2^3*s2-2*l2*m2^3*v2^2+4*l2*m2^3*v2-l2*m2^2*s2^2*v2^3+12*l2*m2^2*s2^2*v2^2+2*l2*m2^2*s2*v2^3+4*l2*m2^2*s2+4*l2*m2^2*v2+2*l2*m2*s2^2*v2^3-12*l2*m2*s2^2*v2^2+6*l2*m2*s2^2*v2-4*l2*m2*s2*v2^3+2*l2*m2*s2*v2^2-4*l2*m2*s2*v2+2*l2*m2*s2+2*l2*m2*v2^3+2*l2*m2*v2^2-4*l2*m2*v2-l2*s2^2*v2^3+4*l2*s2^2*v2^2-3*l2*s2^2*v2+2*l2*s2*v2-2*l2*s2-m2^5*s2^2+3*m2^4*s2^2*v2+m2^4*s2^2+4*m2^4*s2*v2-m2^3*s2^2*v2^2-6*m2^3*s2^2*v2+2*m2^3*s2^2-4*m2^3*s2*v2-2*m2^3*v2^2-m2^2*s2^2*v2^3+5*m2^2*s2^2*v2^2-2*m2^2*s2^2+6*m2^2*s2*v2^2-4*m2^2*s2*v2-2*m2^2*v2^3+2*m2^2*v2^2+2*m2*s2^2*v2^3-7*m2*s2^2*v2^2+6*m2*s2^2*v2-m2*s2^2+2*m2*s2*v2^3-6*m2*s2*v2^2+4*m2*s2*v2-s2^2*v2^3+3*s2^2*v2^2-3*s2^2*v2+s2^2;
+
+// Het polynoom g1 is lineair in s. De gesloten deelverzameling V(g1) van A4 heeft een open deel gegeven door V(g1)\cap D(c1), waarbij c1 de coefficient voor s van g1 is. Dit open deel van V(g1) is isomorf met een open deel van A3 via s->-c0/c1.
+
+
+g1:=T31!Evaluate(g1,[l3,m3,s3,v3]);
+gamma:=Coefficients(g1)[1];
+delta:=Coefficients(g1)[2];
+
+gamma:=Evaluate(gamma,[l2,m2,v2]);
+delta:=Evaluate(delta,[l2,m2,v2]);
+
+f:=DeterminantforQuartic(2,3,6);
+f:=T5!Evaluate(f,[ll,mm,ss,tt,uu]);
+Factorsf:=[s[1] : s in Factorisation(f)];
+Fac1:=[Evaluate(s,[l1,m1,s1,t1,v1*(t1-l1)+m1]) : s in Factorsf];
+Fac2Set:={};
+for i:=1 to #Fac1 do
+	gg:=Evaluate(Fac1[i],[ll2,mm2,ss2,-beta2/alpha2,vv2]);
+	gg:=T4!Numerator(gg);
+	Include(~Fac2Set, gg);
+	end for;
+Fac2:=[s : s in Fac2Set];
+
+Dimensions:=[];
+
+A4:=AffineSpace(T4);
+for g in Fac2 do
+	Sg:=Scheme(A4,[delta,gamma,g]);
+	if Dimension(Sg) eq 2 then
+		Dg:=Sg;
+		for f in NGPFac2 do
+			Vf:=Scheme(A4,f);
+			Dg:=Difference(Dg,Vf);
+		end for;
+		Append(~Dimensions,Dimension(Dg));
+	end if;
+end for;
+
+Dimensions;
