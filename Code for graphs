@@ -1,0 +1,398 @@
+//Code that concerns the graphs. Note that we work with the E8 lattice here rather than the Picard lattice and so the intersection
+//product on curves is changed by taking '1-(intersection product on curves)'. Notably curves having intersection product 1,2 corresponds
+//to roots having dotproduct 0,-1.
+//This code is used for the proof of Lemmas 3.5,...
+//First we introduce the standard setup.
+
+function dotroot(x,y)
+   return &+[x[i]*y[i] : i in [1..8]];
+end function;
+lst:=
+[
+[   1,   1,   0,   0,   0,   0,   0,   0],
+[   1,  -1,   0,   0,   0,   0,   0,   0],
+[  -1,  -1,   0,   0,   0,   0,   0,   0],
+[ 1/2, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2]
+];
+
+Negative:=&cat[[S:S in Subsets({1,2,3,4,5,6,7,8},i)]:i in [2,4,6,8]]; 
+S8:=SymmetricGroup(8);
+exc1:={ [ l[i^g] : i in [1..8]] : g in S8, l in lst[1..3]};
+exc2:=[];
+for N in Negative do;
+  e:=lst[4];
+  for i in N do
+    e[i]:=-e[i];
+  end for;
+  Append(~exc2,e);
+end for;
+exc2:=Set(exc2);
+roots:=Sort([e:e in exc2] cat [lst[4]]) cat Sort([e: e in exc1]); 
+
+M:=Matrix([ [ dotroot(e1,e2) : e2 in roots] : e1 in roots]);
+for i in [1..240] do
+  for j in [1..240] do
+   if M[i,j] in [1,2] then M[i,j]:=0; else M[i,j]:=1; end if;
+  end for;
+end for;
+
+//The following graph G will be the graph of interest and W is the Weyl group.
+
+G:=Graph<240|M>; W:=AutomorphismGroup(G);
+
+//Now we give the code that gives the graphs in Table 1. As mentioned in the proof of Lemma 3.5 we have by work of
+//Ronald van Luijk and Rosa Winter a list of W-orbit representatives for the maximal cliques in G of size at least 8
+//and colour -1,0.
+
+//We make a list r8 of the maximal cliques of size 8.
+r8:=[];
+r81:=[41, 48, 50, 78, 144, 187, 214, 240]; Append(~r8,r81);
+r82:=[12, 17, 41, 71, 170, 193, 214, 240]; Append(~r8,r82);
+r83:=[12, 17, 40, 41, 71, 86, 214, 240]; Append(~r8,r83);
+r84:=[12, 23, 41, 50, 70, 168, 214, 240]; Append(~r8,r84);
+r85:=[7, 41, 48, 50, 75, 86, 214, 240]; Append(~r8,r85);
+
+//We make a list r9 of the maximal cliques of size 9.
+r9:=[];
+r91:=[3, 6, 41, 48, 50, 55, 214, 227, 240]; Append(~r9,r91);
+r92:=[19, 41, 48, 50, 75, 146, 193, 214, 240]; Append(~r9,r92);
+r93:=[12, 23, 41, 50, 67, 86, 163, 214, 240]; Append(~r9,r93);
+r94:=[12, 23, 40, 41, 50, 65, 86, 214, 240]; Append(~r9,r94);
+r95:=[19, 41, 48, 50, 70, 75, 193, 214, 240]; Append(~r9,r95);
+r96:=[12, 23, 41, 50, 163, 168, 214, 227, 240]; Append(~r9,r96);
+r97:=[19, 41, 48, 50, 65, 150, 172, 214, 240]; Append(~r9,r97);
+r98:=[41, 48, 50, 55, 65, 78, 178, 214, 240]; Append(~r9,r98);
+r99:=[3, 41, 48, 50, 55, 66, 152, 214, 240]; Append(~r9,r99);
+r910:=[3, 41, 48, 50, 55, 72, 77, 214, 240]; Append(~r9,r910);
+r911:=[7, 41, 48, 50, 68, 78, 85, 214, 240]; Append(~r9,r911);
+
+//We make a list r10 of the maximal cliques of size 10.
+r10:=[];
+r101:=[41, 48, 50, 55, 66, 152, 178, 184, 214, 240]; Append(~r10,r101);
+r102:=[3, 6, 41, 48, 50, 55, 76, 77, 214, 240]; Append(~r10,r102);
+r103:=[12, 23, 40, 41, 50, 67, 77, 86, 214, 240]; Append(~r10,r103);
+r104:=[6, 19, 41, 48, 50, 65, 76, 192, 214, 240]; Append(~r10,r104);
+r105:=[3, 6, 41, 48, 50, 55, 76, 85, 214, 240]; Append(~r10,r105);
+r106:=[19, 41, 48, 50, 65, 76, 86, 192, 214, 240]; Append(~r10,r106);
+
+//We make a list r12 of the maximal cliques of size 12.
+r12:=[];
+r121:=[11, 22, 36, 46, 49, 69, 74, 84, 184, 196, 214, 240]; Append(~r12,r121);
+
+//Put together the elements in these ri represent the W-orbits of maximal cliques of colour only -1,0.
+//We make a list A of all size 8 sublists of the elements of ri for i in [8,9,10,12].
+A:=[];
+for k:=1 to 5 do
+	Append(~A,r8[k]);
+	end for;
+for k:=1 to 11 do
+	for l:= 1 to 9 do
+		S:=Exclude(r9[k],r9[k][l]);	
+		Append(~A,S);
+		end for;
+	end for;
+for k:=1 to 6 do
+	for i:=2 to 10 do
+		for j:= 1 to i-1 do
+			S:=Exclude(r10[k],r10[k][i]);
+			S:=Exclude(S,S[j]);
+			Append(~A,S);
+			end for;
+		end for;
+	end for;
+for i:=4 to 12 do
+	for j:=3 to i-1 do
+		for k:=2 to j-1 do
+			for l:=1 to k-1 do
+				S:=Exclude(r121,r121[i]);
+				S:=Exclude(S,S[j]);
+				S:=Exclude(S,S[k]);
+				S:=Exclude(S,S[l]);
+				Append(~A,S);
+				end for;
+			end for;
+		end for;
+	end for;
+
+//We make a list L of the cardinalities of the stabilizers of the sets {w1,...,w8} for which [w1,...,w8] is in A.
+L:=[];                  
+for i in [1..#A] do
+        K:=Set(A[i]);
+        L[i]:=#Stabilizer(W,K);
+        end for;
+S:=Set(L);
+S:=[s:s in S];
+
+//We make a list P which partitions elements e=[e1....e8] in A by the size of the stabilizer of Set(e).
+//This is useful because we want the orbits of the W action on {Set(e):e in A} and if two Set(e), Set(f) are W-conjugate, then
+//their W-stabilizers are isomorphic.
+P:=[];  
+for i in [1..#S] do
+	P[i]:=[A[j]:j in [1..#L]|L[j] eq S[i]];
+        end for;
+
+//We now make the list Cliques, whose elements are the orbit representatives of the {e1,...,e8} for which
+// [e1,...,e8] is an element of A.
+Cliques:=[];
+for i:= 1 to #P do
+	repeat
+		K:=Set(P[i][1]);
+		Append(~Cliques,K);
+		for a in P[i] do
+			if IsConjugate(W,Set(a),K) then 
+				Exclude(~P[i],a);
+				end if;
+			end for;
+		until #P[i] eq 0;
+	end for;
+
+//We index the elements in Cliques.
+IndexedCliques:=[];
+	for i:=1 to #Cliques do
+		B:=[s: s in Cliques[i]];
+		Append(~IndexedCliques, B);
+		end for;
+
+//The following function associates to a symmetric matrix M=(e1...e8) the graph whose vertices are the ei
+//and where ei,ej share an edge if and only if we have i=/=j and M[i,j]=-1.
+function MatrixtoGraph(M)
+	for i:=1 to 8 do
+		for j:=1 to 8 do
+			if M[i,j] eq -1 then
+				 M[i,j]:=1;
+			 	else M[i,j]:=0;
+				 end if;
+			end for;
+		end for;
+	return Graph<8|M>;
+	end function;
+
+//The intersection graphs (up to W-conjugacy) of size 8 cliques of colour 0,-1 that we get are the following (two isomorphism classes occuring twice):
+//Note that the graphs are not ordered in the same way as in Table 1 of the article.
+Graphs:=[];
+for C in IndexedCliques do
+	M:=Matrix([[ dotroot(roots[i],roots[j]) : i in C] : j in C]);
+	G:=MatrixtoGraph(M);
+	Append(~Graphs,G);
+	end for;
+
+//The graphs that are different from the ones in Figure 1 of the article
+//`Torsion points and concurrent exceptional curves on DP1s' are the following:
+//Graph number 5 in Table 1:
+Graphs[8];
+//Graph number 19 in Table 1: 
+Graphs[23];
+//Graph number 23 in Table 1:
+Graphs[29];
+
+//Now we give the code that supports the claim in Lemma 4.29.
+//First we define the matrix in this lemma.
+N :=DiagonalMatrix([2 : i in [1..8]]);
+for i in [1..4] do
+   N[i,i+1]:=-1;
+   N[i+1,i]:=-1;
+end for;
+N[6,7]:=-1;
+N[7,6]:=-1;
+
+
+//We define the list esList, which we will fill up with elements [e1,...,e8] for which the intersection matrix of [e1,...,e8] is N.
+//Actually, esList will (after we fill it) be a list of W-orbit representatives of elements [e1,...,e8] whose intersection matrix is N.
+esList:=[[]];
+for i in [1..8] do
+   newesList := [];
+   //For each tuple es=[e1,...,en] in esList, we take the stabilizer of es and we consider (in the list pots) the potential e(n+1)
+   //up to stab(es)-conjucagy that we can add to es.
+   for es in esList do
+        Stab := Stabilizer(W,es);
+       orbreps:= [ orbrep[2] : orbrep in OrbitRepresentatives(Stab)];
+       pots:=[ k : k in orbreps | &and[dotroot(roots[k],roots[es[j]]) eq N[i,j] : j in [1..i-1]] ];
+       for k in pots do
+           Append(~newesList, es cat [k]);
+       end for;
+   end for;
+   esList:=newesList;
+end for;
+
+//It turns out that there are precisely two W-orbits of sequences [e1,...,e8] for which the intersection matrix is N.
+esList;
+
+//We check that the two elements v,w in esList have that Set(v) and Set(w) are conjugate under W.
+setesList:=[Set(es) : es in esList];
+n:=#setesList;
+&and[IsConjugate(W, setesList[i], setesList[j]) : i, j in [1..n] | i ne j];
+
+//Now we verify the second claim from Lemma 4.29, namely that Stab(Set(es)) is isomorphic to Z/2Z and acts on set(es)
+//as three disjoint transpositions. First we check that the group is isomorphic to Z/2Z.
+Stab:=Stabilizer(W,setesList[1]); Stab;
+//Now we look at the orbit.
+Orbit(Stab,esList[1]);
+//Indeed, the product of three disjoint transpositions.
+
+
+
+
+
+//-------The actual code---------------
+//Since W acts transitively on the subsets {w1,...,w5} of disjoint roots in Gamma, it suffices to prove the claim for one choice of disjoint roots. We pick the following indices:
+
+k5:=[ 55, 48, 214, 41, 240 ];
+r5:=[roots[i] : i in k5];
+
+//Clearly the roots are disjoint, i.e. we have r5[i]*r5[j]=0, when i=/=j
+
+stab:=Stabilizer(W,Set(k5));
+orb:=Orbit(stab,k5);
+
+//This shows that Stab(W,Set(k5)) acts (after quotienting out the subgroup, that fixes k5) as the S4 subgroup, that fixes root 55, of the S5 on k5). For simplicity we name wi:=r5[i].
+
+
+//By graph symmetry and by transitivity on het  it suffices to distinguish the following cases for the graph with the xi's unknowns:
+// (1) w2--x2--w3--x4--w4  w5--x7  w1
+// (2) w2--x2--w3--x4--w4  w1--x7  w5
+// (3) w1--x2--w2--x4--w3  w4--x7  w5
+// (4) w2--x2--w1--x4--w3  w4--x7  w5
+
+
+// We will look at all of these 4 cases and determine the options for x2,x4,x7 by bruteforce calculation
+
+// ----------------Case (1) w2--x2--w3--x4--w4  w5--x7  w1------------------
+// We look at the options for x2
+
+pot1x2t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [r5[j]:j in [1,4,5]]]];
+pot1x2:=[e : e in pot1x2t | &and[dotroot(e,ei) eq -1 : ei in [r5[j]:j in [2,3]]]];
+#pot1x2;
+
+// We see that there are 4 options for x2, we make a list of the options for [w1,...,w5,x2].
+
+pot1L6:=[];
+for i in pot1x2 do
+L:=r5;
+Append(~L,i);
+Append(~pot1L6,L);
+end for;
+
+// Now we determine for each of these options [w1,...,w5,x2] the options for x4.
+
+pot1L7:=[];
+for i in pot1L6 do
+pot1x4t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [i[j]:j in [1,2,5,6]]]];
+pot1x4:=[e : e in pot1x4t | &and[dotroot(e,ei) eq -1 : ei in [i[j]:j in [3,4]]]];
+for j in pot1x4 do
+L:=i;
+Append(~L,j);
+Append(~pot1L7,L);
+end for;
+end for;
+
+#pot1L7;
+//We see that there are 8 options for [x2,x4].
+//Now we determine for each [w1,...,w5,x2,x4] the options for x7.
+
+pot1L8:=[];
+for i in pot1L7 do
+pot1x7t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [i[j]:j in [1,2,3,4,6,7]]]];
+pot1x7:=[e : e in pot1x7t | &and[dotroot(e,ei) eq -1 : ei in [i[j]:j in [5]]]];
+for j in pot1x7 do
+L:=i;
+Append(~L,j);
+Append(~pot1L8,L);
+end for;
+end for;
+
+#pot1L8;
+//We conclude that in case (1), there do not exist x2,x4,x7 to make the graph
+
+
+
+//--------------Now we look at the next case----------------
+// Case (2) w2--x2--w3--x4--w4  w1--x7  w5
+
+
+pot2x2t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [r5[j]:j in [1,4,5]]]];
+pot2x2:=[e : e in pot2x2t | &and[dotroot(e,ei) eq -1 : ei in [r5[j]:j in [2,3]]]];
+#pot2x2;
+
+// We see that there are 4 options for x2, we make a list of the options for [w1,...,w5,x2].
+
+pot2L6:=[];
+for i in pot2x2 do
+L:=r5;
+Append(~L,i);
+Append(~pot2L6,L);
+end for;
+
+// Now we determine, for each of these options [w1,...,w5,x2], the options for x4.
+
+pot2L7:=[];
+for i in pot2L6 do
+pot2x4t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [i[j]:j in [1,2,5,6]]]];
+pot2x4:=[e : e in pot2x4t | &and[dotroot(e,ei) eq -1 : ei in [i[j]:j in [3,4]]]];
+for j in pot2x4 do
+L:=i;
+Append(~L,j);
+Append(~pot2L7,L);
+end for;
+end for;
+
+#pot2L7;
+//We see that there are 8 options for [x2,x4].
+//Now we determine for each [w1,...,w5,x2,x4] the options for x7.
+
+pot2L8:=[];
+for i in pot2L7 do
+pot2x7t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [i[j]:j in [2,3,4,5,6,7]]]];
+pot2x7:=[e : e in pot2x7t | &and[dotroot(e,ei) eq -1 : ei in [i[j]:j in [1]]]];
+for j in pot2x7 do
+L:=i;
+Append(~L,j);
+Append(~pot2L8,L);
+end for;
+end for;
+
+#pot2L8;
+// We see that there are 16 options for (x2,x4,x7) that yield the desired graph
+// We now check that all of the sets {w1,...,w5,x2,x4,x7} that come from such a graph are conjugate under the action of W.
+
+Indices:=[];
+for i in pot2L8 do
+Append(~Indices,[Index(roots,j) : j in i]);
+end for;
+orb1:=Orbit(stab,Set(Indices[1]));
+
+for i in Indices do
+Set(i) in orb1;
+end for;
+
+
+//We see that there is only one orbit.
+
+
+
+
+
+
+//--------------Now we look at the next case----------------
+// Case (3) w1--x2--w2--x4--w3  w4--x7  w5
+
+pot3x2t:=[e : e in roots | &and[dotroot(e,ei) eq 0 : ei in [r5[j]:j in [3,4,5]]]];
+pot3x2:=[e : e in pot3x2t | &and[dotroot(e,ei) eq -1 : ei in [r5[j]:j in [1,2]]]];
+#pot3x2;
+
+//We see that there is no x2 that satisfies the graph conditions, so case (2) does not occur.
+
+
+//-------------Now we look at the next case------------------
+// Case (4) w2--x2--w1--x4--w3  w4--x7  w5
+// The conditions for x2 are the same as in the previous case and so there is no x2 that fits into the graph. We conclude that case 4 does not occur.
+
+//Now we look at the stabilizer subgroup of an orbit. For this we pick eight roots.
+Set1:=Set(Indices[1]);
+StabSet1:=Stabilizer(W,Set1);
+//The stabilizer is isomorphic to Z/2.
+StabSet1;
+//The orbit under this stabilizer of the roots corresponding to Indices[1] is the following.
+Orbit1:=Orbit(StabSet1,Indices[1]);
+Orbit1;
+//We see that only two roots are fixed and so this permutation is given by:
+//x1-x2-x3-x4-x5 x6-x7 x8 => x5-x4-x3-x2-x1 x7-x6 x8
