@@ -185,6 +185,7 @@ Graphs[23];
 //Graph number 23 in Table 1:
 Graphs[29];
 
+
 //Now we give the code that supports the claim in Lemma 4.29.
 //First we define the matrix in this lemma.
 N :=DiagonalMatrix([2 : i in [1..8]]);
