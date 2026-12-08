@@ -1,5 +1,4 @@
 // The standard setup that we work with is the following.
-
 QQ:=Rationals();
 L<l,m,s,t,u>:=FunctionField(QQ,5);
 T5<ll,mm,ss,tt,uu>:=PolynomialRing(QQ,5);
@@ -81,25 +80,24 @@ Conditions:={};
 for i:= 1 to 8 do
 	for j:= 1 to i-1 do
 		for k:= 1 to j-1 do
-			f:=T5!Evaluate(DeterminantforLine(i,j,k),[ll,mm,ss,tt,uu]);
-			fac:=Factorization(f);
-			for l:=1 to #fac do
-				Include(~Conditions,fac[l][1]);
+			h:=T5!Evaluate(DeterminantforLine(i,j,k),[ll,mm,ss,tt,uu]);
+			factorsh:=Factorization(h);
+			for fac in factorsh do
+				Include(~Conditions,fac[1]);
 				end for;	
 			end for;
-		g:=T5!Evaluate(DeterminantforQuadric(i,j,9),[ll,mm,ss,tt,uu]);
-		fac:=Factorization(g);
-		for l:=1 to #fac do
-			Include(~Conditions,fac[l][1]);
+		h:=T5!Evaluate(DeterminantforQuadric(i,j,9),[ll,mm,ss,tt,uu]);
+		factorsh:=Factorization(h);
+		for fac in factorsh do
+			Include(~Conditions,fac[1]);
 			end for;	
 		end for;
 	h:=T5!Evaluate(DeterminantforCubic(i,9),[ll,mm,ss,tt,uu]);
-	fac:=Factorization(h);
-	for l:=1 to #fac do
-		Include(~Conditions,fac[l][1]);
+	factorsh:=Factorization(h);
+	for fac in factorsh do
+		Include(~Conditions,fac[1]);
 		end for;	
 	end for;
-
 //For convenience we put these polynomials in a list (NGP stands for non-general-position).
 NGPFac:=[s : s in Conditions];
 
@@ -107,19 +105,16 @@ NGPFac:=[s : s in Conditions];
 // We consider this NGP locus after the following birational transformation.
 NGPFac1:=[T5v!Evaluate(s,[l1,m1,s1,t1,v1*(t1-l1)+m1]) : s in Conditions];
 
-//Now we will pull back the conditions to A4(l2,m2,s2,v2) under the map in Lemma 4.19.
+//Now we will pull back the conditions to A4(l2,m2,s2,v2) under the map phi in Lemma 4.19.
+//This map is a composition of the previous birational map with (l,m,s,v)->(l,m,s,-beta/gamma,v).
 alpha2:=K4!Evaluate(alpha,[ll2,mm2,ss2,0,vv2]);
 beta2:=K4!Evaluate(beta,[ll2,mm2,ss2,0,vv2]);
 NGPFac2Set:={};
-for i:= 1 to #NGPFac1 do
-	f:=R5!Evaluate(NGPFac1[i],[l2,m2,s2,t2,v2]);
-	d:=Degree(f);
-	f:=T5v!Evaluate(NGPFac1[i],[l1,m1,s1,t1,v1]);
-	g:=Evaluate(f,[ll2,mm2,ss2,-beta2/alpha2,vv2])*alpha2^d;
-	g:=T4!Evaluate(g,[l2,m2,s2,v2]);
-	fac:=Factorization(g);
-	for j:=1 to #fac do
-		Include(~NGPFac2Set,fac[j][1]);
+for h in NGPFac1 do
+	h2:=T4!Numerator(Evaluate(f,[l2,m2,s2,-beta2/alpha2,v2]));
+	factorsh2:=Factorization(h2);
+	for fac in factorsh2 do
+		Include(~NGPFac2Set,fac[1]);
 		end for;
 	end for;
 //The resulting non-general-position equations are the following:
@@ -169,12 +164,59 @@ for fac in Fac2 do
 	//We first seek out the factors fac of phi*(f236) for which V(delta2,gamma2,fac) has a component of dimension >= 2.
 	if Dimension(Sfac) ge 2 then
 		Dfac:=Sfac;
+		//We remove the scheme theoretic intersections V(h,Dfac) from Dfac for every h in NGPFac2.
 		for h in NGPFac2 do
 			Vh:=Scheme(A4,h);
-			Dfac:=Difference(Dg,Vf);
+			Dfac:=Difference(Dfac,Vh);
 		end for;
-		Append(~Dimensions,Dimension(Dg));
+		//Now that these non-general-position loci have been removed, we ask for the dimension of the new Dfac.
+		Append(~Dimensions,Dimension(Dfac));
 	end if;
 end for;
 
+//We see that the dimensions are at most 1 (dimension -1 means empty) and thus the claim made in Lemma 4.22 is verified.
 Dimensions;
+
+//We will now continue with the computation of the polynomial g in Q[l3,m3,v3] that is given in Lemma 4.22.
+//First we pull back the factors of phi*(f236) under the rational map psi:A3--->A4 (l,m,-delta/gamma,v).
+Fac3Set:={};
+for i:= 1 to #Fac2 do
+	gg:=Evaluate(Fac2[i],[ll3,mm3,-delta3/gamma3,vv3]);
+	gg:=T3!Numerator(gg);
+	fac:=Factorization(gg);
+	for j:=1 to #fac do
+		Include(~Fac3Set,fac[j][1]);
+		end for;
+	end for;
+//The resulting list of factors of psi*phi*(f236) is the following.
+Fac3:=[s : s in Fac3Set];
+
+//We will also need the polynomials in Q[l3,m3,v3], whose joint vanishing loci is precisely those (l3,m3,v3) that give a point
+//that does not lie in general position.
+NGPFac3Set:={};
+for h in #NGPFac2 do
+	phih:=T3!Numerator(Evaluate(h,[l3,m3,-delta/gamma,v3]));
+	factorsphih:=Factorization(phih);
+	for fac in factorsphih do
+		Include(~NGPFac3Set,fac[1]);
+		end for;
+	end for;
+//The resulting list of irreducible polynomials have that their joint vanshining locus is the NGP-locus in A3.
+NGPFac3:=[s : s in NGPFac3Set];
+
+NontrivialFactorsV236Set:={};
+for i:=1 to #Fac3 do
+	a:=0;
+	for j:=1 to #NGPFac3 do
+		if Fac3[i] eq NGPFac3[j] then		
+			a:=a+1;
+			end if;
+		end for;
+	if a eq 0 then
+		Include(~NontrivialFactorsV236Set, Fac3[i]);
+		end if;
+end for;
+
+NontrivialFactorsV236:=[s: s in NontrivialFactorsV236Set];
+
+NontrivialFactorsV236;
