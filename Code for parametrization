@@ -164,7 +164,9 @@ for fac in Fac2 do
 	//We first seek out the factors fac of phi*(f236) for which V(delta2,gamma2,fac) has a component of dimension >= 2.
 	if Dimension(Sfac) ge 2 then
 		Dfac:=Sfac;
-		//We remove the scheme theoretic intersections V(h,Dfac) from Dfac for every h in NGPFac2.
+		//We remove the scheme theoretic intersections V(h,Dfac) from Dfac for every h in NGPFac2. Notice that this difference
+		//is not nescessarily the closure of D(h) cap Dfac, but the difference contains D(h) cap Dfac and so its dimension
+		//bounds the dimension of D(h) cap Dfac.
 		for h in NGPFac2 do
 			Vh:=Scheme(A4,h);
 			Dfac:=Difference(Dfac,Vh);
@@ -204,6 +206,7 @@ for h in #NGPFac2 do
 //The resulting list of irreducible polynomials have that their joint vanshining locus is the NGP-locus in A3.
 NGPFac3:=[s : s in NGPFac3Set];
 
+//Now we compute the factors of psi*phi*(f236) whose zeros do not lie in the NGP locus.
 NontrivialFactorsV236Set:={};
 for i:=1 to #Fac3 do
 	a:=0;
@@ -218,5 +221,44 @@ for i:=1 to #Fac3 do
 end for;
 
 NontrivialFactorsV236:=[s: s in NontrivialFactorsV236Set];
-
+//It turns out that there is only one such nontrivial factor given by the following polynomial.
+//It is also given in: https://github.com/Victordv3225/Article-Ronald-and-Victor/blob/main/Polynomial%20Lemma%203.13
 NontrivialFactorsV236;
+
+//We let g denote this nontrivial factor as in the article.
+g:=NontrivialFactorsV236[1];
+
+//Next we will show that V(g) is a rational variety. We do this by applying the following birational transformations.
+//We do not need the field Q(l,m,s,t,u) anymore, so we reassign the variables l,m.
+T3<l,m,v>:=AffineSpace(QQ,3);
+g:=Evaluate(g,[l,m,v]);
+
+//The following are the birational transformations from Lemma 4.23.
+phis:=[];
+phi1:=[l*m + l*v - l + 1,l*m*v + 1,v]; Append(~phis,phi1);
+phi2:=[ l*m,(l*m + l*v + m + 2)/m,(m + v)/m]; Append(~phis,phi2);
+phi3:=[ l,(-l*v - 2)/(l - m),v]; Append(~phis,phi3);
+phi4:=[ (l*v^2 - 2*l*v + 4*l + 1)/m,m,v]; Append(~phis,phi4);
+phi5:=[  l,l*m - 1,v]; Append(~phis,phi5);
+phi6:=[(l*v^3 - v^2)/4,(4*m*v - 4)/(v^2),2/v]; Append(~phis,phi6);
+phi7:=[l,m,(l + v + 1)/l]; Append(~phis,phi7);
+
+//We pull back g under the birational map A3--->A3 that is phi1 circ .... circ phi7.
+subg:=g;
+for i in [1..7] do
+	subg:=T3!Evaluate(Numerator(Evaluate(subg,phis[i])),[l3,m3,v3]);
+end for;
+
+//We define the polynomial h for which we have claimed in Lemma 4.23 that the composition of the phii's restricts to a 
+//rational map V(h)--->V(g)
+h:=l3*m3^2*v3 - l3*m3*v3 + l3*m3 + l3*v3 + m3^2*v3 + m3;
+
+//It turns out that h divides (phi1 circ ... circ phi7)*g.
+subg div h;
+
+//This divisibility implies that if (phi1 circ ... circ phi7) restricts to a rational map V(h)--->A3, then it lands
+//in V(g). 
+Totalsubs:=phi1;
+for i:=2 to 6 do
+	Totalsubs:=[Evaluate(s,phis[i]) : s in Totalsubs];
+end for;
