@@ -234,24 +234,30 @@ T3<l,m,v>:=AffineSpace(QQ,3);
 g:=Evaluate(g,[l,m,v]);
 
 //The following are the birational transformations from Lemma 4.23.
-phis:=[];
-phi1:=[l*m + l*v - l + 1,l*m*v + 1,v]; Append(~phis,phi1);
-phi2:=[ l*m,(l*m + l*v + m + 2)/m,(m + v)/m]; Append(~phis,phi2);
-phi3:=[ l,(-l*v - 2)/(l - m),v]; Append(~phis,phi3);
-phi4:=[ (l*v^2 - 2*l*v + 4*l + 1)/m,m,v]; Append(~phis,phi4);
-phi5:=[  l,l*m - 1,v]; Append(~phis,phi5);
-phi6:=[(l*v^3 - v^2)/4,(4*m*v - 4)/(v^2),2/v]; Append(~phis,phi6);
-phi7:=[l,m,(l + v + 1)/l]; Append(~phis,phi7);
+phi1:=[l*m + l*v - l + 1,l*m*v + 1,v]; 
+phi2:=[ l*m,(l*m + l*v + m + 2)/m,(m + v)/m]; 
+phi3:=[ l,(-l*v - 2)/(l - m),v]; 
+phi4:=[ (l*v^2 - 2*l*v + 4*l + 1)/m,m,v]; 
+phi5:=[  l,l*m - 1,v];
+phi6:=[(l*v^3 - v^2)/4,(4*m*v - 4)/(v^2),2/v]; 
+phi7:=[l,m,(l + v + 1)/l];
 
 //We pull back g under the birational map A3--->A3 that is phi1 circ .... circ phi7.
 subg:=g;
-for i in [1..7] do
-	subg:=T3!Evaluate(Numerator(Evaluate(subg,phis[i])),[l3,m3,v3]);
-end for;
+subg:=Numerator(Evaluate(subg,phi1));
+subg:=Numerator(Evaluate(subg,phi2));
+subg:=Numerator(Evaluate(subg,phi3));
+subg:=Numerator(Evaluate(subg,phi4));
+subg:=Numerator(Evaluate(subg,phi5));
+subg:=Numerator(Evaluate(subg,phi6));
+subg:=Numerator(Evaluate(subg,phi7));
 
 //We define the polynomial h for which we have claimed in Lemma 4.23 that the composition of the phii's restricts to a 
 //rational map V(h)--->V(g)
-h:=l3*m3^2*v3 - l3*m3*v3 + l3*m3 + l3*v3 + m3^2*v3 + m3;
+h:=l*m^2*v - l*m*v + l*m + l*v + m^2*v + m;
+
+//There is a birational map A2(l,m)--->V(h) given by (l,m,(l+1)m/((l+1)m^2+lm-1)
+phi8:=[l,m,((l+1)*m)/((l+1)*m^2+l*m-1)];
 
 //It turns out that h divides (phi1 circ ... circ phi7)*g.
 subg div h;
@@ -262,3 +268,15 @@ Totalsubs:=phi1;
 for i:=2 to 6 do
 	Totalsubs:=[Evaluate(s,phis[i]) : s in Totalsubs];
 end for;
+
+//We consider the total map A2--->A3 given by (phi1 circ ... circ phi7)
+Totalphi:=phi1;
+Totalphi:=[Evaluate(s,phi2) : s in Totalphi];
+Totalphi:=[Evaluate(s,phi3) : s in Totalphi];
+Totalphi:=[Evaluate(s,phi4) : s in Totalphi];
+Totalphi:=[Evaluate(s,phi5) : s in Totalphi];
+Totalphi:=[Evaluate(s,phi6) : s in Totalphi];
+Totalphi:=[Evaluate(s,phi7) : s in Totalphi];
+Totalphi:=[Evaluate(s,phi8) : s in Totalphi];
+K2<ll,mm>:=FunctionField(QQ,2);
+Totalphi:=[Evaluate(s,[ll,mm,0]) : s in Totalphi];
