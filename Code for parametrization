@@ -249,14 +249,21 @@ h:=l*m^2*v - l*m*v + l*m + l*v + m^2*v + m;
 //There is a birational map A2(l,m)--->V(h) given by (l,m,(l+1)m/((l+1)m^2+lm-1)
 phi8:=[l,m,(-(l+1)*m)/((l+1)*m^2+l*(1-m))];
 
-//We consider the total map A2--->A3 given by (phi1 circ ... circ phi7 circ phi8)
-Totalphi:=phi1;
-Totalphi:=[Evaluate(s,phi2) : s in Totalphi];
-Totalphi:=[Evaluate(s,phi3) : s in Totalphi];
-Totalphi:=[Evaluate(s,phi4) : s in Totalphi];
-Totalphi:=[Evaluate(s,phi5) : s in Totalphi];
-Totalphi:=[Evaluate(s,phi6) : s in Totalphi];
-Totalphi:=[Evaluate(s,phi7) : s in Totalphi];
+//We consider the total map phi:A2--->A3 given by (phi1 circ ... circ phi7 circ phi8)
+phi:=phi1;
+phi:=[Evaluate(s,phi2) : s in phi];
+phi:=[Evaluate(s,phi3) : s in phi];
+phi:=[Evaluate(s,phi4) : s in phi];
+phi:=[Evaluate(s,phi5) : s in phi];
+phi:=[Evaluate(s,phi6) : s in phi];
+phi:=[Evaluate(s,phi7) : s in phi];
+
+//This phi equals varphi in the proof of Lemma 4.24. It is defined by three rational functions fi/hi.
+//We evaluate hi in phi8 (varphi8 in Lemma 4.24) to check that phi can be composed with phi8.
+his:=[Denominator(s) : s in phi];
+//We see that all the hi's pull back to nonzero rational functions on A2 under phi8:A2--->A3. So we can compose phi8 with phi.
+[Evaluate(s,phi8) : s in his];
+
 Totalphi:=[Evaluate(s,phi8) : s in Totalphi];
 K2<ll,mm>:=FunctionField(QQ,2);
 Totalphi:=[Evaluate(s,[ll,mm,0]) : s in Totalphi];
