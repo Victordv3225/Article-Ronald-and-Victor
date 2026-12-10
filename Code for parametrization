@@ -138,6 +138,15 @@ A4:=AffineSpace(T4);
 S:=Scheme(A4,[gamma2,delta2]);
 Dimension(S);
 
+//We have also used that V(g1) cap U6 subset A4 is nonsingular (here U6 is the complement of the NGP locus). We verify this.
+T:=SingularSubscheme(Scheme(A4,g1));
+for h in NGPFac2 do
+	Sh:=Scheme(A4,h);
+	T:=Difference(T,Sh);
+end for;
+//Indeed, we see that after removing the NGP components, all of the singular locus of V(g1) is gone.
+T;
+
 // The closed subvariety V(g1) subset A4 has an open subset D(gamma) cap V(g1) that is birational to A3(l3,m3,v3) via the map
 // (l3,m3,v3)->(l3,m3,-delta(l3,m3,v3)/gamma(l3,m3,v3),v3).
 
