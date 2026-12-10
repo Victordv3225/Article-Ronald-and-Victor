@@ -127,11 +127,19 @@ g1:=l2^4*m2*v2^3-l2^4*s2*v2^3-3*l2^3*m2^2*v2^2+2*l2^3*m2*s2*v2^2+2*l2^3*m2*v2^2-
 g3:=l2^5*m2^2*v2^3-2*l2^5*s2*v2^3+l2^5*v2^3-3*l2^4*m2^3*v2^2-2*l2^4*m2^2*s2*v2^3-l2^4*m2^2*v2^3+l2^4*m2^2*v2^2+6*l2^4*m2*s2*v2^3+2*l2^4*m2*s2*v2^2-2*l2^4*m2*v2^3+l2^4*m2*v2^2-2*l2^4*s2*v2^3-2*l2^4*s2*v2^2+l2^4*v2^3+l2^4*v2^2+3*l2^3*m2^4*v2+6*l2^3*m2^3*s2*v2^2+2*l2^3*m2^3*v2^2-2*l2^3*m2^3*v2+l2^3*m2^2*s2^2*v2^3-2*l2^3*m2^2*s2*v2^3-12*l2^3*m2^2*s2*v2^2-l2^3*m2^2*v2^3-4*l2^3*m2^2*v2-2*l2^3*m2*s2^2*v2^3+4*l2^3*m2*s2*v2^3+10*l2^3*m2*s2*v2^2-2*l2^3*m2*v2^3-2*l2^3*m2*v2^2+2*l2^3*m2*v2+l2^3*s2^2*v2^3+2*l2^3*s2*v2^3-4*l2^3*s2*v2^2-l2^3*v2^3+l2^3*v2-l2^2*m2^5-6*l2^2*m2^4*s2*v2-l2^2*m2^4*v2+l2^2*m2^4-3*l2^2*m2^3*s2^2*v2^2+4*l2^2*m2^3*s2*v2^2+8*l2^2*m2^3*s2*v2+5*l2^2*m2^3*v2^2+2*l2^2*m2^3*v2+2*l2^2*m2^3+l2^2*m2^2*s2^2*v2^3+7*l2^2*m2^2*s2^2*v2^2+2*l2^2*m2^2*s2*v2^3-18*l2^2*m2^2*s2*v2^2+4*l2^2*m2^2*s2*v2+3*l2^2*m2^2*v2^3-3*l2^2*m2^2*v2^2-2*l2^2*m2^2-2*l2^2*m2*s2^2*v2^3-5*l2^2*m2*s2^2*v2^2-8*l2^2*m2*s2*v2^3+16*l2^2*m2*s2*v2^2-8*l2^2*m2*s2*v2+2*l2^2*m2*v2^3-l2^2*m2*v2^2-2*l2^2*m2*v2-l2^2*m2+l2^2*s2^2*v2^3+l2^2*s2^2*v2^2+2*l2^2*s2*v2^3-2*l2^2*s2*v2^2+2*l2^2*s2*v2-l2^2*v2^3-l2^2*v2^2+l2^2*v2+l2^2+2*l2*m2^5*s2+3*l2*m2^4*s2^2*v2-2*l2*m2^4*s2*v2-2*l2*m2^4*s2-4*l2*m2^4*v2-4*l2*m2^3*s2^2*v2^2-6*l2*m2^3*s2^2*v2-2*l2*m2^3*s2*v2^2+4*l2*m2^3*s2*v2-4*l2*m2^3*s2-2*l2*m2^3*v2^2+4*l2*m2^3*v2-l2*m2^2*s2^2*v2^3+12*l2*m2^2*s2^2*v2^2+2*l2*m2^2*s2*v2^3+4*l2*m2^2*s2+4*l2*m2^2*v2+2*l2*m2*s2^2*v2^3-12*l2*m2*s2^2*v2^2+6*l2*m2*s2^2*v2-4*l2*m2*s2*v2^3+2*l2*m2*s2*v2^2-4*l2*m2*s2*v2+2*l2*m2*s2+2*l2*m2*v2^3+2*l2*m2*v2^2-4*l2*m2*v2-l2*s2^2*v2^3+4*l2*s2^2*v2^2-3*l2*s2^2*v2+2*l2*s2*v2-2*l2*s2-m2^5*s2^2+3*m2^4*s2^2*v2+m2^4*s2^2+4*m2^4*s2*v2-m2^3*s2^2*v2^2-6*m2^3*s2^2*v2+2*m2^3*s2^2-4*m2^3*s2*v2-2*m2^3*v2^2-m2^2*s2^2*v2^3+5*m2^2*s2^2*v2^2-2*m2^2*s2^2+6*m2^2*s2*v2^2-4*m2^2*s2*v2-2*m2^2*v2^3+2*m2^2*v2^2+2*m2*s2^2*v2^3-7*m2*s2^2*v2^2+6*m2*s2^2*v2-m2*s2^2+2*m2*s2*v2^3-6*m2*s2*v2^2+4*m2*s2*v2-s2^2*v2^3+3*s2^2*v2^2-3*s2^2*v2+s2^2;
 
 // The polynomial g1 is linear in s and we write it as g1=gamma*s+delta. 
-// The closed subvariety V(g1) subset A4 has an open subset D(gamma) cap V(g1) that is birational to A3(l3,m3,v3) via the map
-// (l3,m3,v3)->(l3,m3,-delta(l3,m3,v3)/gamma(l3,m3,v3),v3).
 g1:=T31!Evaluate(g1,[l3,m3,s3,v3]);
 gamma:=Coefficients(g1)[1];
 delta:=Coefficients(g1)[2];
+
+// It turns out that V(gamma,delta) has dimension 2, which was used in Lemma x to show that A3--->V(g1) is birational.
+gamma2:=Evaluate(gamma,[l2,m2,v2]);
+delta2:=Evaluate(delta,[l2,m2,v2]);
+A4:=AffineSpace(T4);
+S:=Scheme(A4,[gamma2,delta2]);
+Dimension(S);
+
+// The closed subvariety V(g1) subset A4 has an open subset D(gamma) cap V(g1) that is birational to A3(l3,m3,v3) via the map
+// (l3,m3,v3)->(l3,m3,-delta(l3,m3,v3)/gamma(l3,m3,v3),v3).
 
 //For convenience we also write gamma and delta in l2,m2,s2,v2 coordinates.
 gamma2:=Evaluate(gamma,[l2,m2,v2]);
@@ -143,7 +151,7 @@ f236:=T5!Evaluate(f236,[ll,mm,ss,tt,uu]);
 Factorsf236:=[s[1] : s in Factorisation(f236)];
 
 //Now we compute the factors of f236 pulled back to A4 under the rational map phi: A4--->A5 from Lemma 4.19.
-Fac1:=[Evaluate(s,[l1,m1,s1,t1,v1*(t1-l1)+m1]) : s in Factorsf];
+Fac1:=[Evaluate(s,[l1,m1,s1,t1,v1*(t1-l1)+m1]) : s in Factorsf236];
 Fac2Set:={};
 for i:=1 to #Fac1 do
 	gg:=Evaluate(Fac1[i],[ll2,mm2,ss2,-beta2/alpha2,vv2]);
@@ -158,7 +166,6 @@ Fac2:=[s : s in Fac2Set];
 //those (l2,m2,v2,s2) in general position and on V(phi^*(f236),gamma,delta) is equal to 1. We verify this claim in the 
 //following lines.
 Dimensions:=[];
-A4:=AffineSpace(T4);
 for fac in Fac2 do
 	Sfac:=Scheme(A4,[delta2,gamma2,fac]);
 	//We first seek out the factors fac of phi*(f236) for which V(delta2,gamma2,fac) has a component of dimension >= 2.
