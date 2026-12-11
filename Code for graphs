@@ -229,3 +229,60 @@ Stab:=Stabilizer(W,setesList[1]); Stab;
 //Now we look at the orbit.
 Orbit(Stab,esList[1]);
 //Indeed, the product of three disjoint transpositions.
+
+
+//Now we give the code that supports the proof of Lemma y. We first define the matrix P from this lemma.
+P :=DiagonalMatrix([2 : i in [1..8]]);
+for i in [1,3,5,7] do
+   P[i,i+1]:=-1;
+   P[i+1,i]:=-1;
+end for;
+
+//We define the list fsList, which we will fill up with elements [f1,...,f8] for which the intersection matrix of [f1,...,f8] is P.
+//Actually, fsList will (after we fill it) be a list of W-orbit representatives of elements [f1,...,f8] whose intersection matrix is P.
+fsList:=[[]];
+for i in [1..8] do
+   newfsList := [];
+   //For each tuple fs=[f1,...,fn] in fsList, we take the stabilizer of es and we consider (in the list pots) the potential f(n+1).
+   //up to stab(fs)-conjucagy that we can add to fs.
+   for fs in fsList do
+       Stab := Stabilizer(W,fs);
+       orbreps:= [ orbrep[2] : orbrep in OrbitRepresentatives(Stab)];
+       pots:=[ k : k in orbreps | &and[dotroot(roots[k],roots[fs[j]]) eq P[i,j] : j in [1..i-1]] ];
+       for k in pots do
+           Append(~newfsList, fs cat [k]);
+       end for;
+   end for;
+   fsList:=newfsList;
+end for;
+
+//It turns out that there are precisely eight W-orbits of sequences [f1,...,f8] for which the intersection matrix is P.
+fsList;
+
+//We check that the two elements v,w in fsList have that Set(v) and Set(w) are conjugate under W.
+setfsList:=[Set(fs) : fs in fsList];
+n:=#setfsList;
+&and[IsConjugate(W, setfsList[i], setfsList[j]) : i, j in [1..n] | i ne j];
+
+
+//Now we verify the second claim from Lemma y, namely that Stab(Set(fs)) acts transitively on the connected components of the graph
+// f1-f2 f3-f4 f5-f6 f7-f8 (where an edge corresponds to dot product -1) for one choice of [f1,...,f8] in fsList.
+fs1:=fsList[1];
+Components:={};
+for f in fs1 do
+	compf:={fs : fs in fs1 | dotroot(roots[fs],roots[f]) eq -1} join {f};
+	Include(~Components,compf);
+end for;
+ComponentList:=[s : s in Components];
+Stab:=Stabilizer(W,Set(fs1));
+//We see that the orbit of Stab({f1,...,f8}) acting on the components realizes all 4! permutations and so the action is transitive.
+Orbit(Stab,ComponentList);
+#Set(Orbit(Stab,ComponentList));
+
+//Now we verify the last claim of Lemma y, which says that Stab(ComponentList) is isomorphic to Z/2 and that it
+//acts on [f1,..,f8] as the product of four disjoint transpositions.
+StabComps:=Stabilizer(W,ComponentList);
+//Indeed the claims are true.
+StabComps;
+Orbit(StabComps,fs1);
+
